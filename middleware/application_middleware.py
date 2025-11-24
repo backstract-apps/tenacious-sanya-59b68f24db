@@ -20,41 +20,44 @@ from fastapi.middleware.cors import CORSMiddleware
 async def cors_middleware_middleware(request: Request) -> Dict[str, Any]:
     """
     CORS Middleware
-    Generated from middleware ID: mid_6530065ad5824bba8951b39fcfed0d78
     """
     try:
-            def setup_cors_middleware(app: FastAPI):
-                """
-                Setup CORS middleware with configuration from environment variables
-                """
-            
-                # Get CORS configuration from environment variables
-                origins = os.getenv("CORS_ORIGIN", "*").split(",")
-                methods = os.getenv("CORS_METHOD", "GET,POST,PUT,DELETE,OPTIONS").split(",")
-                allowed_headers = os.getenv("CORS_HEADERS", "*").split(",")
-                exposed_headers = os.getenv("CORS_EXPOSED_HEADERS", "").split(",") if os.getenv("CORS_EXPOSED_HEADERS") else []
-                credentials = os.getenv("CORS_CREDENTIALS", "false").lower() == "true"
-                max_age = int(os.getenv("CORS_MAX_AGE", "3600"))
-            
-                # Add CORS middleware
-                app.add_middleware(
-                    CORSMiddleware,
-                    allow_origins=origins,
-                    allow_credentials=credentials,
-                    allow_methods=methods,
-                    allow_headers=allowed_headers,
-                    expose_headers=exposed_headers,
-                    max_age=max_age,
-                )
-            
-                return app
+
+        def setup_cors_middleware(app: FastAPI):
+            """
+            Setup CORS middleware with configuration from environment variables
+            """
+
+            # Get CORS configuration from environment variables
+            origins = os.getenv("CORS_ORIGIN", "*").split(",")
+            methods = os.getenv("CORS_METHOD", "GET,POST,PUT,DELETE,OPTIONS").split(",")
+            allowed_headers = os.getenv("CORS_HEADERS", "*").split(",")
+            exposed_headers = (
+                os.getenv("CORS_EXPOSED_HEADERS", "").split(",")
+                if os.getenv("CORS_EXPOSED_HEADERS")
+                else []
+            )
+            credentials = os.getenv("CORS_CREDENTIALS", "false").lower() == "true"
+            max_age = int(os.getenv("CORS_MAX_AGE", "3600"))
+
+            # Add CORS middleware
+            app.add_middleware(
+                CORSMiddleware,
+                allow_origins=origins,
+                allow_credentials=credentials,
+                allow_methods=methods,
+                allow_headers=allowed_headers,
+                expose_headers=exposed_headers,
+                max_age=max_age,
+            )
+
+            return app
 
         return {}
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Middleware error: {str(e)}")
-
 
 
 # Middleware Group Dependency Functions
@@ -65,7 +68,7 @@ async def default_dependency(request: Request) -> Dict[str, Any]:
     Executes all middlewares in the group in sequence
     """
     result = {}
-    
+
     # Execute cors_middleware
     middleware_result = await cors_middleware_middleware(request)
     result.update(middleware_result)
@@ -73,7 +76,7 @@ async def default_dependency(request: Request) -> Dict[str, Any]:
     # Store middleware variables in request.state for API handlers to access
     for key, value in middleware_result.items():
         setattr(request.state, key, value)
-    
+
 
     return result
 
